@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.examai.mapper.WrongQuestionMapper">
+
+    <insert id="insert" parameterType="com.examai.entity.WrongQuestion" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wrong_question (
+            user_id,
+            question_id,
+            user_answer,
+            correct_answer,
+            reason,
+            recommendation
+        )
+        VALUES (
+            #{userId},
+            #{questionId},
+            #{userAnswer},
+            #{correctAnswer},
+            #{reason},
+            #{recommendation}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.examai.entity.WrongQuestion">
+        UPDATE wrong_question
+        SET
+            user_answer = #{userAnswer},
+            correct_answer = #{correctAnswer},
+            reason = #{reason},
+            deleted = 0
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRecommendationByUserId">
+        UPDATE wrong_question
+        SET recommendation = #{wrongQuestion.recommendation}
+        WHERE id = #{wrongQuestion.id}
+          AND user_id = #{userId}
+          AND deleted = 0
+    </update>
+
+    <update id="deleteByIdAndUserId">
+        UPDATE wrong_question
+        SET deleted = 1
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND deleted = 0
+    </update>
+
+    <select id="getById" resultType="com.examai.entity.WrongQuestion">
+        SELECT
+            id,
+            user_id AS userId,
+            question_id AS questionId,
+            user_answer AS userAnswer,
+            correct_answer AS correctAnswer,
+            reason,
+            recommendation,
+            created_time AS createdTime,
+            deleted
+        FROM wrong_question
+        WHERE id = #{id}
+    </select>
+
+    <select id="getByUserIdAndQuestionId" resultType="com.examai.entity.WrongQuestion">
+        SELECT
+            id,
+            user_id AS userId,
+            question_id AS questionId,
+            user_answer AS userAnswer,
+            correct_answer AS correctAnswer,
+            reason,
+            recommendation,
+            created_time AS createdTime,
+            deleted
+        FROM wrong_question
+        WHERE user_id = #{userId}
+          AND question_id = #{questionId}
+        LIMIT 1
+    </select>
+
+    <select id="listByUserId" resultType="com.examai.entity.WrongQuestion">
+        SELECT
+            id,
+            user_id AS userId,
+            question_id AS questionId,
+            user_answer AS userAnswer,
+            correct_answer AS correctAnswer,
+            reason,
+            recommendation,
+            created_time AS createdTime,
+            deleted
+        FROM wrong_question
+        WHERE user_id = #{userId}
+          AND deleted = 0
+        ORDER BY created_time DESC
+    </select>
+
+    <select id="listDetailByUserId" resultType="com.examai.vo.WrongQuestionDetailVO">
+        SELECT
+            w.id AS wrongId,
+            w.question_id AS questionId,
+            q.question_text AS questionText,
+            q.options AS options,
+            w.user_answer AS userAnswer,
+            w.correct_answer AS correctAnswer,
+            w.reason AS reason,
+            q.analysis AS analysis,
+            w.recommendation AS recommendation
+        FROM wrong_question w
+        JOIN question q ON w.question_id = q.id
+        WHERE w.user_id = #{userId}
+          AND w.deleted = 0
+        ORDER BY w.created_time DESC
+    </select>
+
+    <select id="getDetailByIdAndUserId" resultType="com.examai.vo.WrongQuestionDetailVO">
+        SELECT
+            w.id AS wrongId,
+            w.question_id AS questionId,
+            q.question_text AS questionText,
+            q.options AS options,
+            w.user_answer AS userAnswer,
+            w.correct_answer AS correctAnswer,
+            w.reason AS reason,
+            q.analysis AS analysis,
+            w.recommendation AS recommendation
+        FROM wrong_question w
+        JOIN question q ON w.question_id = q.id
+        WHERE w.id = #{id}
+          AND w.user_id = #{userId}
+          AND w.deleted = 0
+    </select>
+
+    <select id="countWrongBySubject" resultType="java.util.Map">
+        SELECT
+            IFNULL(q.subject, '未分类') AS subject,
+            COUNT(*) AS count
+        FROM wrong_question w
+        JOIN question q ON w.question_id = q.id
+        WHERE w.user_id = #{userId}
+          AND w.deleted = 0
+        GROUP BY q.subject
+        ORDER BY count DESC
+    </select>
+
+</mapper>

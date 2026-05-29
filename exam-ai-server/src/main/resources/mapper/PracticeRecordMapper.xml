@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.examai.mapper.PracticeRecordMapper">
+
+    <insert id="insert" parameterType="com.examai.entity.PracticeRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO practice_record (
+        user_id,
+        question_id,
+        user_answer,
+        correct,
+        duration
+        )
+        VALUES (
+        #{userId},
+        #{questionId},
+        #{userAnswer},
+        #{correct},
+        #{duration}
+        )
+    </insert>
+
+    <select id="historyByUserId" resultType="com.examai.vo.PracticeHistoryVO">
+        SELECT
+        r.id AS recordId,
+        r.question_id AS questionId,
+        q.question_text AS questionText,
+        q.options AS options,
+        r.user_answer AS userAnswer,
+        q.answer AS correctAnswer,
+        r.correct AS correct,
+        q.analysis AS analysis,
+        r.duration AS duration,
+        r.created_time AS createdTime
+        FROM practice_record r
+        JOIN question q ON r.question_id = q.id
+        WHERE r.user_id = #{userId}
+        AND r.deleted = 0
+        ORDER BY r.created_time DESC
+    </select>
+
+    <select id="statsByUserId" resultType="java.util.Map">
+        SELECT
+        COUNT(*) AS totalCount,
+        SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS correctCount,
+        SUM(CASE WHEN correct = 0 THEN 1 ELSE 0 END) AS wrongCount,
+        AVG(duration) AS averageDuration
+        FROM practice_record
+        WHERE user_id = #{userId}
+        AND deleted = 0
+    </select>
+
+</mapper>

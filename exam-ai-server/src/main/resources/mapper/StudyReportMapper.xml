@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.examai.mapper.StudyReportMapper">
+
+    <select id="countWrongByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM wrong_question
+        WHERE user_id = #{userId}
+        AND deleted = 0
+    </select>
+
+    <select id="countWrongBySubject" resultType="java.util.Map">
+        SELECT
+        IFNULL(q.subject,'未分类') AS subject,
+        COUNT(*) AS count
+        FROM wrong_question w
+        JOIN question q ON w.question_id = q.id
+        WHERE w.user_id = #{userId}
+        AND w.deleted = 0
+        GROUP BY q.subject
+    </select>
+
+    <select id="countWrongByDate" resultType="java.util.Map">
+        SELECT DATE(created_time) AS date, COUNT(*) AS count
+        FROM wrong_question
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        GROUP BY DATE(created_time)
+        ORDER BY DATE(created_time)
+    </select>
+
+</mapper>

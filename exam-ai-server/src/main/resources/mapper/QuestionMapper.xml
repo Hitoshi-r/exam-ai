@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.examai.mapper.QuestionMapper">
+
+    <insert id="insert" parameterType="com.examai.entity.Question"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (
+        question_text,
+        type,
+        options,
+        answer,
+        analysis,
+        subject,
+        difficulty,
+        raw_text,
+        ocr_score,
+        ai_analysis,
+        knowledge_points
+        )
+        VALUES (
+        #{questionText},
+        #{type},
+        #{options},
+        #{answer},
+        #{analysis},
+        #{subject},
+        #{difficulty},
+        #{rawText},
+        #{ocrScore},
+        #{aiAnalysis},
+        #{knowledgePoints}
+        )
+    </insert>
+
+    <select id="list" resultType="com.examai.entity.Question">
+
+        SELECT
+        id,
+        question_text AS questionText,
+        type,
+        options,
+        answer,
+        analysis,
+        subject,
+        difficulty,
+        raw_text AS rawText,
+        ocr_score AS ocrScore,
+        ai_analysis AS aiAnalysis,
+        knowledge_points AS knowledgePoints,
+        created_time AS createdTime,
+        updated_time AS updatedTime,
+        deleted
+        FROM question
+        WHERE deleted = 0
+        ORDER BY id DESC
+
+    </select>
+
+    <select id="search" resultType="com.examai.entity.Question">
+        SELECT
+        id,
+        question_text AS questionText,
+        type,
+        options,
+        answer,
+        analysis,
+        subject,
+        difficulty,
+        raw_text AS rawText,
+        ocr_score AS ocrScore,
+        ai_analysis AS aiAnalysis,
+        knowledge_points AS knowledgePoints,
+        created_time AS createdTime,
+        updated_time AS updatedTime,
+        deleted
+        FROM question
+        WHERE deleted = 0
+        AND (
+        question_text LIKE CONCAT('%', #{keyword}, '%')
+        OR subject LIKE CONCAT('%', #{keyword}, '%')
+        OR knowledge_points LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY id DESC
+    </select>
+
+    <update id="updateAiResult" parameterType="com.examai.entity.Question">
+        UPDATE question
+        SET
+        answer = #{answer},
+        analysis = #{analysis},
+        ai_analysis = #{aiAnalysis},
+        knowledge_points = #{knowledgePoints}
+        WHERE id = #{id}
+    </update>
+
+
+    <update id="update" parameterType="com.examai.entity.Question">
+        UPDATE question
+        SET
+        question_text = #{questionText},
+        type = #{type},
+        options = #{options},
+        answer = #{answer},
+        analysis = #{analysis},
+        subject = #{subject},
+        difficulty = #{difficulty},
+        raw_text = #{rawText},
+        ocr_score = #{ocrScore},
+        ai_analysis = #{aiAnalysis},
+        knowledge_points = #{knowledgePoints},
+        updated_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE question
+        SET deleted = 1, updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="getById" resultType="com.examai.entity.Question">
+        SELECT
+        id,
+        question_text AS questionText,
+        type,
+        options,
+        answer,
+        analysis,
+        subject,
+        difficulty,
+        raw_text AS rawText,
+        ocr_score AS ocrScore,
+        ai_analysis AS aiAnalysis,
+        knowledge_points AS knowledgePoints,
+        created_time AS createdTime,
+        updated_time AS updatedTime,
+        deleted
+        FROM question
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <select id="recommendBySubject" resultType="com.examai.entity.Question">
+        SELECT
+        id,
+        question_text AS questionText,
+        type,
+        options,
+        answer,
+        analysis,
+        subject,
+        difficulty,
+        raw_text AS rawText,
+        ocr_score AS ocrScore,
+        ai_analysis AS aiAnalysis,
+        knowledge_points AS knowledgePoints,
+        created_time AS createdTime,
+        updated_time AS updatedTime,
+        deleted
+        FROM question
+        WHERE deleted = 0
+        AND subject = #{subject}
+        ORDER BY RAND()
+        LIMIT 10
+    </select>
+
+</mapper>

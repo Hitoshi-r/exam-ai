@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.examai.mapper.AiChatMapper">
+
+    <insert id="insert" parameterType="com.examai.entity.AiChat"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_chat (
+        user_id,
+        question_id,
+        user_message,
+        ai_reply
+        )
+        VALUES (
+        #{userId},
+        #{questionId},
+        #{userMessage},
+        #{aiReply}
+        )
+    </insert>
+
+    <select id="listByUserId" resultType="com.examai.entity.AiChat">
+        SELECT
+        id,
+        user_id AS userId,
+        question_id AS questionId,
+        user_message AS userMessage,
+        ai_reply AS aiReply,
+        created_time AS createdTime,
+        deleted
+        FROM ai_chat
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

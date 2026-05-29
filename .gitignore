@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Build output
+dist/
+target/
+build/
+release/*.jar
+
+# Runtime files
+upload/
+uploads/
+python-ocr/uploads/
+*.log
+vite.log
+vite.err
+
+# Local IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+config.local.bat
