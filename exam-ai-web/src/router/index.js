@@ -10,6 +10,7 @@ import AiChat from '../views/AiChat.vue'
 import StudyReport from '../views/StudyReport.vue'
 import OcrImport from '../views/OcrImport.vue'
 import CorrectionList from '../views/CorrectionList.vue'
+import MobileApp from '../views/MobileApp.vue'
 
 const routes = [
     { path: '/', redirect: '/home' },
@@ -22,7 +23,8 @@ const routes = [
     { path: '/ai-chat', component: AiChat },
     { path: '/report', component: StudyReport },
     { path: '/ocr-import', component: OcrImport },
-    { path: '/corrections', component: CorrectionList }
+    { path: '/corrections', component: CorrectionList },
+    { path: '/mobile', component: MobileApp }
 ]
 
 const router = createRouter({

@@ -29,6 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || path.equals("/error")
                 || path.equals("/favicon.ico")
                 || path.equals("/index.html")
+                || path.equals("/manifest.webmanifest")
                 || path.equals("/icons.svg")
                 || path.startsWith("/assets/")
                 || path.equals("/user/register")

@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/error",
                                 "/favicon.ico",
                                 "/index.html",
+                                "/manifest.webmanifest",
                                 "/assets/**",
                                 "/icons.svg",
                                 "/user/register",
